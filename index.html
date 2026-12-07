@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LongziWorldofLearning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="decor bamboo bamboo-left">🎋</div>
+  <div class="decor bamboo bamboo-right">🎋</div>
+  <header class="topbar">
+    <a class="brand" href="#" onclick="goHome();return false;"><span class="brand-mark">龙</span><span>Longzi<span class="brand-light">World</span>ofLearning</span></a>
+    <span class="top-note">学中文 · สนุกกับการเรียนภาษาจีน</span>
+  </header>
+
+  <main>
+    <section id="homeScreen" class="screen active">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">WELCOME TO YOUR CHINESE WORLD</p>
+          <h1>เปิดโลกภาษาจีน<br><span>ไปกับหลงจื่อ</span></h1>
+          <p class="hero-desc">เรียนรู้คำศัพท์ภาษาจีน ทบทวนความจำ และทดสอบความเข้าใจในแบบของคุณ</p>
+          <div class="hero-tags"><span>🐉 เรียนรู้</span><span>🐼 สนุกสนาน</span><span>🎋 พัฒนาไปด้วยกัน</span></div>
+        </div>
+        <div class="mascot" aria-label="มังกรและแพนด้า">
+          <div class="sun"></div><div class="dragon">🐉</div><div class="panda">🐼</div>
+          <div class="cloud cloud-one">☁</div><div class="cloud cloud-two">☁</div>
+        </div>
+      </div>
+      <h2 class="section-title">เลือกเส้นทางการเรียนรู้ของคุณ</h2>
+      <div class="menu-grid">
+        <button class="menu-card flash-menu" onclick="openFlashcards()">
+          <div class="menu-icon">🀄</div><div><span class="menu-kicker">STUDY & REMEMBER</span><h3>แฟลชการ์ด</h3><p>ทบทวนคำศัพท์ HSK 1 และเพิ่มคำศัพท์ที่อยากจำ</p></div><span class="menu-arrow">↗</span>
+        </button>
+        <button class="menu-card quiz-menu" onclick="openQuiz()">
+          <div class="menu-icon">✍️</div><div><span class="menu-kicker">TEST YOURSELF</span><h3>แบบทดสอบ</h3><p>ฝึกทำข้อสอบ 5 Part รวม 50 ข้อ พร้อมดูเฉลยและสถิติ</p></div><span class="menu-arrow">↗</span>
+        </button>
+      </div>
+      <div class="home-bottom"><span>🐼 เรียนวันละนิด เก่งภาษาจีนขึ้นทุกวัน</span><span id="homeProgress">ยังไม่มีประวัติการทดสอบ</span></div>
+    </section>
+
+    <section id="flashScreen" class="screen">
+      <div class="page-heading"><div><p class="eyebrow">VOCABULARY LIBRARY</p><h1>คลังแฟลชการ์ด</h1><p>แตะการ์ดเพื่อพลิกดูพินอินและคำแปล</p></div><button class="outline-btn" onclick="goHome()">⌂ หน้าหลัก</button></div>
+      <div class="flash-toolbar">
+        <div class="deck-tabs" id="deckTabs"></div>
+        <div class="flash-count" id="flashCount"></div>
+      </div>
+      <div class="flash-stage">
+        <button class="round-nav" onclick="moveCard(-1)" aria-label="ก่อนหน้า">‹</button>
+        <div class="flip-card" id="flipCard" onclick="flipCard()" tabindex="0" role="button" aria-label="พลิกแฟลชการ์ด">
+          <div class="flip-inner">
+            <div class="card-face card-front"><span class="card-label">汉字 · ตัวอักษรจีน</span><div id="cardChinese" class="card-chinese">你好</div><span class="tap-hint">แตะเพื่อดูคำแปล ↻</span></div>
+            <div class="card-face card-back"><span class="card-label">PINYIN · MEANING</span><div id="cardPinyin" class="card-pinyin">nǐ hǎo</div><div id="cardThai" class="card-thai">สวัสดี</div><div id="cardEnglish" class="card-english">Hello</div><span class="tap-hint">แตะเพื่อกลับด้าน ↻</span></div>
+          </div>
+        </div>
+        <button class="round-nav" onclick="moveCard(1)" aria-label="ถัดไป">›</button>
+      </div>
+      <div class="flash-actions"><button class="soft-btn" onclick="moveCard(-1)">← ก่อนหน้า</button><button class="primary-btn" onclick="flipCard()">พลิกการ์ด</button><button class="soft-btn" onclick="moveCard(1)">ถัดไป →</button></div>
+      <div class="add-word-panel">
+        <div class="add-heading"><div><span class="eyebrow">GROW YOUR VOCABULARY</span><h3>เพิ่มคำศัพท์ที่อยากจำ</h3></div><span class="add-emoji">✚</span></div>
+        <form id="addWordForm" class="word-form">
+          <label>คำศัพท์จีน<input id="newChinese" required placeholder="例如：学习" maxlength="30"></label>
+          <label>พินอิน<input id="newPinyin" required placeholder="เช่น xuéxí" maxlength="50"></label>
+          <label>คำแปลภาษาไทย<input id="newThai" required placeholder="เช่น เรียน" maxlength="80"></label>
+          <label>คำแปลภาษาอังกฤษ<input id="newEnglish" required placeholder="เช่น study" maxlength="80"></label>
+          <label>ระดับคำศัพท์<select id="newLevel"><option value="HSK 1">HSK 1</option><option value="HSK 2">HSK 2</option><option value="HSK 3">HSK 3</option><option value="HSK 4">HSK 4</option><option value="HSK 5">HSK 5</option><option value="HSK 6">HSK 6</option><option value="อื่น ๆ">อื่น ๆ / ไม่ทราบระดับ</option></select></label>
+          <button class="primary-btn add-submit" type="submit">＋ เพิ่มคำศัพท์</button>
+        </form>
+        <p class="small-note">คำศัพท์ที่เพิ่มจะถูกบันทึกไว้ในเบราว์เซอร์นี้ และสร้างชุดแฟลชการ์ดแยกตามระดับโดยอัตโนมัติ</p>
+      </div>
+      <button class="home-corner" onclick="goHome()">⌂ กลับหน้าหลัก</button>
+    </section>
+
+    <section id="quizScreen" class="screen">
+      <div class="page-heading"><div><p class="eyebrow">CHINESE CHALLENGE</p><h1>แบบทดสอบภาษาจีน</h1><p>ทำทีละ Part ให้ครบทุกข้อ แล้วจึงไป Part ถัดไป</p></div><button class="outline-btn" onclick="goHome()">⌂ หน้าหลัก</button></div>
+      <div id="quizIntro" class="quiz-intro">
+        <div class="quiz-stat"><strong>50</strong><span>ข้อทั้งหมด</span></div><div class="quiz-stat"><strong>5</strong><span>Parts</span></div><div class="quiz-stat"><strong>10</strong><span>ข้อต่อ Part</span></div>
+        <div class="quiz-intro-text"><h3>พร้อมทดสอบความรู้แล้วหรือยัง?</h3><p>ระบบจะบันทึกคำตอบและตำแหน่งล่าสุดให้อัตโนมัติ คุณสามารถออกจากแบบทดสอบแล้วกลับมาทำต่อได้</p><button class="primary-btn" onclick="startQuiz()">เริ่ม / ทำต่อจากเดิม →</button></div>
+      </div>
+      <div id="quizWorkspace" class="hidden">
+        <div class="quiz-progress-wrap"><div class="part-label" id="partLabel">PART 1</div><div class="progress-track"><div id="progressBar"></div></div><span id="progressText">0 / 10</span></div>
+        <div class="part-strip" id="partStrip"></div>
+        <div class="question-panel">
+          <div class="question-top"><span id="questionType">เลือกคำแปลที่ถูกต้อง</span><span id="questionNumber">ข้อ 1 / 10</span></div>
+          <div id="questionPrompt" class="question-prompt"></div>
+          <div id="questionSub" class="question-sub"></div>
+          <div id="answerArea" class="answer-area"></div>
+          <div id="questionFeedback" class="question-feedback"></div>
+          <div class="question-controls"><button class="soft-btn" id="prevQuestion" onclick="changeQuestion(-1)">← ข้อก่อนหน้า</button><button class="primary-btn" id="nextQuestion" onclick="changeQuestion(1)">ข้อถัดไป →</button></div>
+        </div>
+        <div class="part-footer"><span id="partHint">ตอบให้ครบทั้ง 10 ข้อเพื่อปลดล็อก Part ถัดไป</span><button id="nextPartBtn" class="primary-btn" onclick="nextPart()" disabled>Part ถัดไป →</button></div>
+        <div id="customQuizArea" class="custom-quiz-area"></div>
+      </div>
+      <div id="quizResult" class="hidden"></div>
+      <button class="home-corner" onclick="goHome()">⌂ กลับหน้าหลัก</button>
+    </section>
+  </main>
+  <footer>龙子 · LongziWorldofLearning <span>เรียนรู้ภาษา เชื่อมโยงโลก</span></footer>
+  <script src="vocabulary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
