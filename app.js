@@ -1,5 +1,10 @@
 const $ = id => document.getElementById(id);
-const STORAGE = {words:"longzi_custom_words_v2", progress:"longzi_quiz_progress_v2", history:"longzi_quiz_history_v2"};
+const STORAGE = {
+  words: "longzi_custom_words_v2",
+  progress: "longzi_quiz_progress_v2",
+  history: "longzi_quiz_history_v2",
+  part5History: "longzi_part5_question_history_v1"
+};
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 let customWords = read(STORAGE.words, []);
@@ -29,11 +34,116 @@ function buildMainQuestions(){
  const matchA=Array.from({length:5},(_,i)=>pick(i+41)), matchB=Array.from({length:5},(_,i)=>pick(i+53));
  matchA.forEach((w,i)=>questions.push({part:4,type:"match",prompt:"จับคู่ตัวอักษรจีนกับพินอิน",sub:"เลือกพินอินที่ตรงกับคำศัพท์จีน",pairs:[{left:w.zh,correct:w.py,options:makeOptions(w.py,matchA.map(x=>x.py),i+3)}]}));
  matchB.forEach((w,i)=>questions.push({part:4,type:"match",prompt:"จับคู่พินอินกับคำแปลภาษาไทย",sub:"เลือกความหมายภาษาไทยที่ตรงกับพินอิน",pairs:[{left:w.py,correct:w.th,options:makeOptions(w.th,matchB.map(x=>x.th),i+8)}]}));
- for(let i=0;i<10;i++){let c=pick(i+67), other=pick(i+72);questions.push({part:5,type:"choice",prompt:makeSentence(c),sub:"เลือกคำศัพท์จีนที่เติมลงในช่องว่างได้ถูกต้อง",correct:c.zh,options:makeOptions(c.zh,[other.zh,...pool.map(x=>x.zh)],i+12),word:c})}
+ questions.push(...buildPart5Questions(pool));
  return questions;
 }
 function makeOptions(correct,source,seed){let arr=[...new Set([correct,...source])].filter(Boolean);let out=[];for(let j=0;j<4;j++)out.push(arr[(seed*3+j*11+2)%arr.length]);if(!out.includes(correct))out[seed%4]=correct;return [...new Set(out)].sort((a,b)=>((a.charCodeAt(0)*7+seed)%97)-((b.charCodeAt(0)*7+seed)%97))}
-function makeSentence(w){const samples={"吃":"我想___苹果。","喝":"我每天___水。","看":"我晚上___电视。","听":"我喜欢___音乐。","去":"明天我___学校。","来":"你什么时候___？","买":"我去商店___东西。","学习":"我在学校___汉语。","工作":"爸爸在医院___。","喜欢":"我___喝茶。","有":"我___一个朋友。","是":"他___我的老师。","认识":"我___他。","坐":"请___这儿。","写":"我会___汉字。","读":"我每天___书。","说":"你会___汉语吗？","回":"我下午___家。","想":"你___吃什么？","喝":"你___什么？"};return samples[w.zh]||`我想___。`}
+// คลังคำถาม Part 5
+const PART5_POOL = [
+  {id:1, sentence:"我每天___米饭。", answer:"吃"},
+  {id:2, sentence:"他喜欢___茶。", answer:"喝"},
+  {id:3, sentence:"爸爸晚上___电视。", answer:"看"},
+  {id:4, sentence:"我喜欢___音乐。", answer:"听"},
+  {id:5, sentence:"老师会___汉语。", answer:"说"},
+  {id:6, sentence:"我每天___中文书。", answer:"读"},
+  {id:7, sentence:"请___你的名字。", answer:"写"},
+  {id:8, sentence:"我们在学校___汉语。", answer:"学习"},
+  {id:9, sentence:"爸爸每天___。", answer:"工作"},
+  {id:10, sentence:"妈妈去商店___水果。", answer:"买"},
+
+  {id:11, sentence:"明天我___北京。", answer:"去"},
+  {id:12, sentence:"请你明天___我家。", answer:"来"},
+  {id:13, sentence:"他下午___家。", answer:"回"},
+  {id:14, sentence:"请___这儿。", answer:"坐"},
+  {id:15, sentence:"我___在中国。", answer:"住"},
+  {id:16, sentence:"我___他。", answer:"认识"},
+  {id:17, sentence:"我___苹果。", answer:"喜欢"},
+  {id:18, sentence:"我___一个中国朋友。", answer:"有"},
+  {id:19, sentence:"他___我的老师。", answer:"是"},
+  {id:20, sentence:"妈妈___家。", answer:"在"},
+
+  {id:21, sentence:"你在___什么？", answer:"做"},
+  {id:22, sentence:"我___王明。", answer:"叫"},
+  {id:23, sentence:"你___喝水吗？", answer:"想"},
+  {id:24, sentence:"他___说汉语。", answer:"会"},
+  {id:25, sentence:"今天我___去学校。", answer:"能"},
+  {id:26, sentence:"我早上___米饭。", answer:"吃"},
+  {id:27, sentence:"妹妹每天___水。", answer:"喝"},
+  {id:28, sentence:"我们在家___书。", answer:"看"},
+  {id:29, sentence:"学生认真___老师说话。", answer:"听"},
+  {id:30, sentence:"你会___中文吗？", answer:"说"},
+
+  {id:31, sentence:"请你___这个字。", answer:"写"},
+  {id:32, sentence:"他喜欢___书。", answer:"读"},
+  {id:33, sentence:"我想___汉语。", answer:"学习"},
+  {id:34, sentence:"哥哥在医院___。", answer:"工作"},
+  {id:35, sentence:"我们明天___学校。", answer:"去"},
+  {id:36, sentence:"老师今天___我家。", answer:"来"},
+  {id:37, sentence:"晚上我___家。", answer:"回"},
+  {id:38, sentence:"爸爸去商店___茶。", answer:"买"},
+  {id:39, sentence:"请___一下。", answer:"坐"},
+  {id:40, sentence:"你___什么名字？", answer:"叫"}
+];
+
+// สุ่มลำดับคำถาม
+function shuffleQuestions(items) {
+  const result = [...items];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+// สร้างคำถาม Part 5 จำนวน 10 ข้อ
+function buildPart5Questions(pool) {
+  const recent = read(STORAGE.part5History, []);
+
+  // พยายามไม่ใช้คำถามจาก 3 รอบล่าสุด
+  let available = PART5_POOL.filter(
+    q => !recent.includes(q.id)
+  );
+
+  // ถ้าคำถามที่เหลือไม่พอ ให้เริ่มเลือกใหม่
+  // โดยยังหลีกเลี่ยงคำถามจากรอบล่าสุด
+  if (available.length < 10) {
+    const lastRound = recent.slice(-10);
+
+    available = PART5_POOL.filter(
+      q => !lastRound.includes(q.id)
+    );
+  }
+
+  const selected = shuffleQuestions(available).slice(0, 10);
+
+  // จำคำถามที่ใช้แล้ว เพื่อป้องกันการสุ่มซ้ำ
+  const usedIds = [
+    ...recent,
+    ...selected.map(q => q.id)
+  ];
+
+  save(STORAGE.part5History, usedIds.slice(-30));
+
+  return selected.map((q, i) => {
+    const word = pool.find(w => w.zh === q.answer);
+
+    return {
+      part: 5,
+      type: "choice",
+      prompt: q.sentence,
+      sub: "เลือกคำศัพท์จีนที่เติมลงในช่องว่างได้ถูกต้อง",
+      correct: q.answer,
+      options: makeOptions(
+        q.answer,
+        pool.map(w => w.zh),
+        i + 12
+      ),
+      word: word
+    };
+  });
+}
 function freshProgress(){return {part:1,index:0,answers:{},doneParts:[],questions:buildMainQuestions(),finished:false}}
 function openQuiz(){showScreen("quizScreen");quiz=read(STORAGE.progress,null);if(!quiz)quiz=freshProgress();if(quiz.finished)quiz=null;if(!quiz){quiz=freshProgress();save(STORAGE.progress,quiz)}$("quizIntro").classList.remove("hidden");$("quizWorkspace").classList.add("hidden");$("quizResult").classList.add("hidden");renderCustomQuizLinks()}
 function renderCustomQuizLinks(){const levels=[...new Set(customWords.map(w=>w.level))];$("customQuizArea").innerHTML=levels.length?`<h3>แบบทดสอบคำศัพท์เพิ่มเติม</h3><p class="small-note">สร้างจากคำศัพท์ที่คุณเพิ่มไว้ แยกตามระดับโดยอัตโนมัติ</p>`+levels.map(l=>`<div class="custom-deck-card"><b>${l}</b> · ${customWords.filter(w=>w.level===l).length} คำ <button class="soft-btn" onclick="startCustomQuiz('${l}')">เริ่มแบบทดสอบย่อย</button></div>`).join(""):""}
